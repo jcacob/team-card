@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kiera Cards (4-up)</title>
+
+  <style>
+    :root {
+      --card-radius: 26px;
+      --pad-x: 28px;
+      --pad-top: 26px;
+      --pad-bottom: 26px;
+
+      --ink: #0b0f12;
+      --paper: #cfdde7;
+
+      --white: rgba(255,255,255,.96);
+      --white-2: rgba(255,255,255,.90);
+    }
+
+    * { box-sizing: border-box; }
+
+    body{
+      margin:0;
+      padding:32px;
+      background:#f3f5f7;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* 4-up row */
+    .cards-row{
+      display:flex;
+      gap:28px;
+      align-items:stretch;
+      justify-content:flex-start;
+      overflow-x:auto;
+      padding: 6px 6px 18px;
+    }
+
+    /* Card */
+    .story-card{
+      width: 320px;            /* close to your screenshot */
+      flex: 0 0 320px;         /* keep each card same width */
+      aspect-ratio: 3 / 4;     /* tall-ish */
+      border-radius: var(--card-radius);
+      position:relative;
+      overflow:hidden;
+      background: var(--paper);
+      box-shadow: 0 14px 34px rgba(0,0,0,.14);
+      transition: transform 220ms ease;
+    }
+
+    .story-card:hover{ transform: translateY(-2px); }
+
+    .story-card__avatar{
+      position:absolute;
+      top:18px;
+      left:18px;
+      width:64px;
+      height:64px;
+      border-radius:999px;
+      object-fit:cover;
+      z-index:5;
+      border: 2px solid rgba(255,255,255,.75);
+      box-shadow: 0 14px 30px rgba(0,0,0,.18);
+    }
+
+    .story-card__layer{
+      position:absolute;
+      inset:0;
+      transition: opacity 240ms ease, transform 240ms ease;
+    }
+
+    .story-card__layer--front{
+      opacity:1;
+      transform: translateY(0);
+      z-index:1;
+    }
+
+    .story-card__layer--hover{
+      opacity:0;
+      transform: translateY(6px);
+      z-index:2;
+      pointer-events:none;
+    }
+
+    .story-card:hover .story-card__layer--front{
+      opacity:0;
+      transform: translateY(-6px);
+    }
+
+    .story-card:hover .story-card__layer--hover{
+      opacity:1;
+      transform: translateY(0);
+      pointer-events:auto;
+    }
+
+    .story-card__media{
+      position:absolute;
+      inset:0;
+      background-image: var(--hover-bg);
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.02);
+    }
+
+    .story-card__vignette{
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(120% 90% at 50% 30%, rgba(0,0,0,0.05), rgba(0,0,0,0.55)),
+        linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.18) 58%, rgba(0,0,0,0.40));
+    }
+
+    .story-card__content{
+      position:absolute;
+      inset:0;
+      padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+      display:flex;
+      flex-direction:column;
+    }
+
+    .story-card__quote{
+      margin: 88px 0 0;
+      font-size: 16px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      max-width: 24ch;
+      font-weight: 500;
+    }
+
+    .story-card__quote strong{ font-weight: 900; }
+
+    /* ONE meta block used for both states */
+    .story-card__meta{
+      position:absolute;
+      left: var(--pad-x);
+      right: var(--pad-x);
+      bottom: 22px;
+      z-index:6;
+    }
+
+    .story-card__name{
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-size: 22px;
+      line-height: 1;
+      margin: 0;
+      color: var(--ink);
+      transition: color 240ms ease;
+    }
+
+    .story-card__role{
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(11,15,18,.86);
+      transition: color 240ms ease;
+    }
+
+    .story-card:hover .story-card__name{ color: var(--white); }
+    .story-card:hover .story-card__role{ color: var(--white-2); }
+
+    .story-card__play{
+      position:absolute;
+      left:50%;
+      top:48%;
+      transform: translate(-50%, -50%);
+      width: 92px;
+      height: 92px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 22px 50px rgba(0,0,0,.40);
+      z-index:4;
+    }
+
+    .story-card__play::before{
+      content:"";
+      position:absolute;
+      left: 54%;
+      top: 50%;
+      transform: translate(-45%, -50%);
+      width:0;height:0;
+      border-top: 16px solid transparent;
+      border-bottom: 16px solid transparent;
+      border-left: 26px solid rgba(255,255,255,.95);
+    }
+
+    .story-card__hover-link{
+      position:absolute;
+      inset:0;
+      z-index:3;
+      text-decoration:none;
+      color:inherit;
+    }
+
+    .story-card__hover-link:focus-visible{
+      outline: 3px solid rgba(255,255,255,.85);
+      outline-offset: -8px;
+      border-radius: var(--card-radius);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cards-row">
+    <article
+      class="story-card"
+      style="--hover-bg: url('https://images.unsplash.com/photo-1543949806-2c9935e6aa78?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGhlYWRzaG90fGVufDB8fDB8fHww');"
+    >
+      <img class="story-card__avatar" src="https://www.cubiqrecruitment.com/wp-content/uploads/2025/05/Kiera-Johnson-SQ-1024x1024.jpg" alt="Kiera Johnson" />
+
+      <div class="story-card__layer story-card__layer--front">
+        <div class="story-card__content">
+          <p class="story-card__quote">
+            “One of the things I noticed early on here was <strong>how approachable everyone is.</strong>
+            There’s a flat hierarchy which means I’m as comfortable asking the directors for advice
+            and support as I am my own team.”
+          </p>
+        </div>
+      </div>
+
+      <div class="story-card__layer story-card__layer--hover" aria-hidden="true">
+        <div class="story-card__media"></div>
+        <div class="story-card__vignette"></div>
+        <div class="story-card__play" aria-hidden="true"></div>
+        <a class="story-card__hover-link" href="#" aria-label="Play Kiera's video"></a>
+      </div>
+
+      <div class="story-card__meta">
+        <h3 class="story-card__name">Kiera Johnson</h3>
+        <div class="story-card__role">Team Lead, Software</div>
+      </div>
+    </article>
+
+    <article
+      class="story-card"
+      style="--hover-bg: url('https://images.unsplash.com/photo-1543949806-2c9935e6aa78?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGhlYWRzaG90fGVufDB8fDB8fHww');"
+    >
+      <img class="story-card__avatar" src="https://www.cubiqrecruitment.com/wp-content/uploads/2025/05/Kiera-Johnson-SQ-1024x1024.jpg" alt="Kiera Johnson" />
+
+      <div class="story-card__layer story-card__layer--front">
+        <div class="story-card__content">
+          <p class="story-card__quote">
+            “No matter the level you’re at you always feel supported here. <strong>Everyone is genuine,
+            hard working, and love what they do.</strong> You can grow and feel valued here as we’re all listened to.”
+          </p>
+        </div>
+      </div>
+
+      <div class="story-card__layer story-card__layer--hover" aria-hidden="true">
+        <div class="story-card__media"></div>
+        <div class="story-card__vignette"></div>
+        <div class="story-card__play" aria-hidden="true"></div>
+        <a class="story-card__hover-link" href="#" aria-label="Play Kiera's video"></a>
+      </div>
+
+      <div class="story-card__meta">
+        <h3 class="story-card__name">Kiera Johnson</h3>
+        <div class="story-card__role">Team Lead, Software</div>
+      </div>
+    </article>
+
+    <article
+      class="story-card"
+      style="--hover-bg: url('https://images.unsplash.com/photo-1543949806-2c9935e6aa78?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGhlYWRzaG90fGVufDB8fDB8fHww');"
+    >
+      <img class="story-card__avatar" src="https://www.cubiqrecruitment.com/wp-content/uploads/2025/05/Kiera-Johnson-SQ-1024x1024.jpg" alt="Kiera Johnson" />
+
+      <div class="story-card__layer story-card__layer--front">
+        <div class="story-card__content">
+          <p class="story-card__quote">
+            “No matter the level you’re at you always feel supported here. <strong>Everyone is genuine,
+            hard working, and love what they do.</strong> You can grow and feel valued here as we’re all listened to.”
+          </p>
+        </div>
+      </div>
+
+      <div class="story-card__layer story-card__layer--hover" aria-hidden="true">
+        <div class="story-card__media"></div>
+        <div class="story-card__vignette"></div>
+        <div class="story-card__play" aria-hidden="true"></div>
+        <a class="story-card__hover-link" href="#" aria-label="Play Kiera's video"></a>
+      </div>
+
+      <div class="story-card__meta">
+        <h3 class="story-card__name">Kiera Johnson</h3>
+        <div class="story-card__role">Team Lead, Software</div>
+      </div>
+    </article>
+
+    <article
+      class="story-card"
+      style="--hover-bg: url('https://images.unsplash.com/photo-1543949806-2c9935e6aa78?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGhlYWRzaG90fGVufDB8fDB8fHww');"
+    >
+      <img class="story-card__avatar" src="https://www.cubiqrecruitment.com/wp-content/uploads/2025/05/Kiera-Johnson-SQ-1024x1024.jpg" alt="Kiera Johnson" />
+
+      <div class="story-card__layer story-card__layer--front">
+        <div class="story-card__content">
+          <p class="story-card__quote">
+            “No matter the level you’re at you always feel supported here. <strong>Everyone is genuine,
+            hard working, and love what they do.</strong> You can grow and feel valued here as we’re all listened to.”
+          </p>
+        </div>
+      </div>
+
+      <div class="story-card__layer story-card__layer--hover" aria-hidden="true">
+        <div class="story-card__media"></div>
+        <div class="story-card__vignette"></div>
+        <div class="story-card__play" aria-hidden="true"></div>
+        <a class="story-card__hover-link" href="#" aria-label="Play Kiera's video"></a>
+      </div>
+
+      <div class="story-card__meta">
+        <h3 class="story-card__name">Kiera Johnson</h3>
+        <div class="story-card__role">Team Lead, Software</div>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
